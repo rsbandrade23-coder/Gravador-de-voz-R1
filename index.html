@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gravador Profissional de Voz</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#181c2f; --card2:#20253d;
+    --accent:#4f7cff; --accent2:#22c55e; --danger:#ef4444; --warn:#f59e0b;
+    --text:#e8ecff; --muted:#9aa3c7; --border:#2a3152;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 800px at 20% -10%,#1b2144 0%,var(--bg) 60%);
+    color:var(--text); min-height:100vh; padding:14px; padding-bottom:40px;
+  }
+  .app{max-width:900px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 4px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px}
+  .brand .dot{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--accent),#7c3aed);display:grid;place-items:center;font-size:18px;box-shadow:0 6px 20px rgba(79,124,255,.35)}
+  .brand span{font-size:16px}
+  .badge{font-size:11px;color:var(--muted);border:1px solid var(--border);padding:5px 10px;border-radius:999px;background:var(--card);white-space:nowrap}
+  .card{background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--border);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .card h2{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+  .mic-zone{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
+  .meter-wrap{width:100%;height:14px;border-radius:999px;background:#0c0f1d;border:1px solid var(--border);overflow:hidden;position:relative}
+  .meter{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#22c55e,#f59e0b 70%,#ef4444);transition:width .06s linear}
+  .db-read{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .record-row{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap}
+  .rec-btn{width:78px;height:78px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 30% 30%,#ff6b6b,#d92b2b);box-shadow:0 0 0 6px rgba(239,68,68,.15),0 10px 30px rgba(239,68,68,.35);display:grid;place-items:center;transition:transform .12s ease, box-shadow .2s;position:relative}
+  .rec-btn:active{transform:scale(.95)}
+  .rec-btn.recording{background:radial-gradient(circle at 30% 30%,#ff8a8a,#b91c1c);box-shadow:0 0 0 6px rgba(239,68,68,.25),0 0 40px rgba(239,68,68,.5);animation:pulse 1.3s infinite}
+  .rec-btn .inner{width:26px;height:26px;border-radius:6px;background:#fff;transition:all .2s}
+  .rec-btn.recording .inner{border-radius:4px;width:22px;height:22px}
+  @keyframes pulse{0%{box-shadow:0 0 0 6px rgba(239,68,68,.25),0 0 30px rgba(239,68,68,.4)}50%{box-shadow:0 0 0 14px rgba(239,68,68,.05),0 0 45px rgba(239,68,68,.6)}100%{box-shadow:0 0 0 6px rgba(239,68,68,.25),0 0 30px rgba(239,68,68,.4)}}
+  .timer{font-variant-numeric:tabular-nums;font-size:26px;font-weight:700;letter-spacing:1px;min-width:110px;text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .timer.rec{color:#ff6b6b}
+  .btn{border:1px solid var(--border);background:var(--card2);color:var(--text);padding:11px 16px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+  .btn:hover{border-color:#3d4677;background:#262c4a}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(145deg,var(--accent),#6366f1);border-color:transparent;box-shadow:0 6px 20px rgba(79,124,255,.35)}
+  .btn.green{background:linear-gradient(145deg,#16a34a,#22c55e);border-color:transparent}
+  .btn.red{background:linear-gradient(145deg,#dc2626,#ef4444);border-color:transparent}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn.small{padding:8px 12px;font-size:13px;border-radius:10px}
+  .grid{display:grid;gap:12px}
+  .grid.two{grid-template-columns:repeat(2,1fr)}
+  .grid.three{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:620px){.grid.two,.grid.three{grid-template-columns:1fr}.timer{font-size:22px}}
+  label.field{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+  label.field span{text-transform:uppercase;letter-spacing:.6px;font-size:11px}
+  select,input[type="text"],input[type="number"],input[type="date"],input[type="time"]{width:100%;background:#0c0f1d;border:1px solid var(--border);color:var(--text);padding:11px 12px;border-radius:10px;font-size:14px;outline:none;font-family:inherit}
+  select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,124,255,.18)}
+  input[type="date"],input[type="time"]{color-scheme:dark}
+  .status-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:8px}
+  .led{width:9px;height:9px;border-radius:50%;background:#555;flex:none}
+  .led.on{background:#22c55e;box-shadow:0 0 10px #22c55e}
+  .led.rec{background:#ef4444;box-shadow:0 0 10px #ef4444;animation:blink 1s infinite}
+  .led.sched{background:#f59e0b;box-shadow:0 0 10px #f59e0b}
+  @keyframes blink{50%{opacity:.35}}
+  .rec-list{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:2px}
+  .rec-item{background:#0c0f1d;border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .rec-item .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .rec-name{font-weight:700;font-size:14px;word-break:break-all}
+  .rec-meta{font-size:11px;color:var(--muted)}
+  .rec-actions{display:flex;gap:8px;flex-wrap:wrap}
+  audio{width:100%;height:38px;border-radius:10px;background:#0c0f1d}
+  audio::-webkit-media-controls-panel{background:#0c0f1d}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:18px}
+  .tag{font-size:10px;padding:3px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .tag.ok{color:#22c55e;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.08)}
+  .tag.warn{color:#f59e0b;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.08)}
+  .hidden{display:none!important}
+  .modal-back{position:fixed;inset:0;background:rgba(5,7,15,.75);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:100;padding:16px}
+  .modal{background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);border:1px solid var(--border);border-radius:18px;padding:20px;max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .modal h3{margin:0 0 10px;font-size:17px}
+  .modal p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
+  .modal .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .footer-note{font-size:11px;color:var(--muted);text-align:center;line-height:1.6;padding:0 8px}
+  .wave-canvas{width:100%;height:52px;border-radius:10px;background:#0c0f1d;border:1px solid var(--border);display:block}
+  .alert-bar{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.4);color:#fbbf24;padding:10px 12px;border-radius:10px;font-size:12px;line-height:1.5;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="dot">🎙️</div>
+      <span>Gravador Pro</span>
+    </div>
+    <div class="badge" id="engineBadge">Pronto</div>
+  </header>
+
+  <section class="card">
+    <h2>Controle de Gravação</h2>
+    <div class="mic-zone">
+      <canvas class="wave-canvas" id="waveCanvas"></canvas>
+      <div class="meter-wrap"><div class="meter" id="meter"></div></div>
+      <div class="db-read" id="dbRead">Nível: — dB</div>
+      <div class="record-row">
+        <button class="btn ghost small" id="btnPause" disabled>⏸ Pausar</button>
+        <button class="rec-btn" id="btnRecord" title="Gravar"><div class="inner"></div></button>
+        <button class="btn ghost small" id="btnStop" disabled>⏹ Parar</button>
+      </div>
+      <div class="timer" id="timer">00:00:00</div>
+      <div class="status-line">
+        <span class="led" id="statusLed"></span>
+        <span id="statusText">Aguardando permissão do microfone…</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Dispositivo & Formato</h2>
+    <div class="grid two">
+      <label class="field">
+        <span>Microfone</span>
+        <select id="micSelect"><option value="">Carregando dispositivos…</option></select>
+      </label>
+      <label class="field">
+        <span>Formato do arquivo</span>
+        <select id="formatSelect">
+          <option value="audio/wav">WAV (PCM sem compressão) — melhor qualidade</option>
+          <option value="audio/webm;codecs=opus">WebM (Opus) — recomendado</option>
+          <option value="audio/ogg;codecs=opus">OGG (Opus)</option>
+          <option value="audio/mp4">MP4 / AAC</option>
+          <option value="audio/mpeg">MP3</option>
+        </select>
+      </label>
+    </div>
+    <div class="status-line" style="margin-top:10px">
+      <span class="tag" id="formatTag">—</span>
+      <span id="formatNote" style="font-size:11px">WAV grava PCM puro, sem ruído de compressão.</span>
+    </div>
+    <label class="field" style="margin-top:12px;flex-direction:row;align-items:center;gap:10px;cursor:pointer">
+      <input type="checkbox" id="chkHighQuality" checked style="width:auto;accent-color:#4f7cff">
+      <span style="text-transform:none;font-size:13px;color:var(--text);letter-spacing:0">
+        Alta qualidade (48 kHz, mono, sem filtros agressivos)
+      </span>
+    </label>
+    <div class="grid two" style="margin-top:12px">
+      <button class="btn small" id="btnRefreshMics">🔄 Atualizar microfones</button>
+      <button class="btn small" id="btnTestMic">🎧 Testar microfone</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Agendar Gravação</h2>
+    <div class="grid three">
+      <label class="field"><span>Data</span><input type="date" id="schedDate"></label>
+      <label class="field"><span>Horário</span><input type="time" id="schedTime"></label>
+      <label class="field"><span>Duração (segundos)</span><input type="number" id="schedDuration" min="1" max="3600" value="30"></label>
+    </div>
+    <div class="grid two" style="margin-top:12px">
+      <button class="btn primary" id="btnSchedule">⏰ Agendar gravação</button>
+      <button class="btn ghost" id="btnCancelSchedule" disabled>✖ Cancelar agendamento</button>
+    </div>
+    <div class="status-line" style="margin-top:10px">
+      <span class="led" id="schedLed"></span>
+      <span id="schedStatus">Nenhuma gravação agendada.</span>
+    </div>
+    <div class="alert-bar">⚠️ O agendamento só dispara com a aba aberta e permissão concedida.</div>
+  </section>
+
+  <section class="card">
+    <h2>Gravações (<span id="recCount">0</span>)</h2>
+    <div class="rec-list" id="recList">
+      <div class="empty">Nenhuma gravação ainda. Pressione o botão vermelho para começar.</div>
+    </div>
+    <div class="grid two" style="margin-top:12px">
+      <button class="btn ghost small" id="btnClearAll">🗑 Limpar tudo</button>
+      <button class="btn ghost small" id="btnDownloadAll">⬇ Baixar todas</button>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    Gravador Profissional de Voz • Processamento 100% local no navegador<br>
+    Seus áudios nunca saem do seu dispositivo.
+  </div>
+</div>
+
+<div class="modal-back hidden" id="previewModal">
+  <div class="modal">
+    <h3 id="previewTitle">Pré-escuta</h3>
+    <p id="previewDesc">Ouça o áudio antes de baixar.</p>
+    <audio id="previewAudio" controls style="width:100%;margin-bottom:14px"></audio>
+    <div class="row">
+      <button class="btn ghost" id="previewClose">Fechar</button>
+      <button class="btn green" id="previewShare">📤 Compartilhar</button>
+      <button class="btn primary" id="previewDownload">⬇ Baixar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  const state = {
+    mediaRecorder: null,
+    stream: null,
+    chunks: [],
+    recording: false,
+    paused: false,
+    startTime: 0,
+    elapsed: 0,
+    timerId: null,
+    autoStopId: null,
+    audioCtx: null,
+    analyser: null,
+    sourceNode: null,
+    meterRAF: null,
+    waveRAF: null,
+    recordings: [],
+    scheduleTimer: null,
+    countdownInterval: null,
+    scheduledAt: null,
+    scheduledDuration: 0,
+    previewId: null,
+    useWavEncoder: false,
+    wavChunks: [],
+    sampleRate: 48000
+  };
+
+  // ---------- Utilitários ----------
+  const fmtTime = ms => {
+    const t = Math.max(0, Math.floor(ms/1000));
+    const h = String(Math.floor(t/3600)).padStart(2,'0');
+    const m = String(Math.floor((t%3600)/60)).padStart(2,'0');
+    const s = String(t%60).padStart(2,'0');
+    return `${h}:${m}:${s}`;
+  };
+  const fmtBytes = b => {
+    if (b < 1024) return b + ' B';
+    if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+    return (b/1024/1024).toFixed(2) + ' MB';
+  };
+  const fmtDate = d => d.toLocaleString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const extFromMime = m => {
+    if (!m) return 'wav';
+    if (m.includes('wav')) return 'wav';
+    if (m.includes('webm')) return 'webm';
+    if (m.includes('ogg')) return 'ogg';
+    if (m.includes('mp4') || m.includes('m4a')) return 'm4a';
+    if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
+    return 'audio';
+  };
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ---------- Status ----------
+  function setStatus(text, ledClass) {
+    $('statusText').textContent = text;
+    $('statusLed').className = 'led' + (ledClass ? ' ' + ledClass : '');
+  }
+  function setBadge(text) { $('engineBadge').textContent = text; }
+
+  function showAlert(title, msg) {
+    const back = document.createElement('div');
+    back.className = 'modal-back';
+    back.innerHTML = `<div class="modal"><h3>${escapeHtml(title)}</h3><p>${escapeHtml(msg)}</p><div class="row"><button class="btn primary">OK</button></div></div>`;
+    back.querySelector('button').onclick = () => back.remove();
+    back.addEventListener('click', e => { if (e.target === back) back.remove(); });
+    document.body.appendChild(back);
+  }
+
+  // ============================================================
+  // WAV ENCODER (PCM 16-bit) — elimina ruído de compressão
+  // ============================================================
+  class WavEncoder {
+    constructor(sampleRate, numChannels = 1) {
+      this.sampleRate = sampleRate;
+      this.numChannels = numChannels;
+      this.buffers = [];
+      this.length = 0;
+    }
+    encode(float32Array) {
+      const len = float32Array.length;
+      const int16 = new Int16Array(len);
+      for (let i = 0; i < len; i++) {
+        let s = Math.max(-1, Math.min(1, float32Array[i]));
+        int16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+      }
+      this.buffers.push(int16);
+      this.length += len;
+    }
+    finish() {
+      const total = this.length;
+      const dataSize = total * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, this.numChannels, true);
+      view.setUint32(24, this.sampleRate, true);
+      view.setUint32(28, this.sampleRate * this.numChannels * 2, true);
+      view.setUint16(32, this.numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (const int16 of this.buffers) {
+        const bytes = new Uint8Array(int16.buffer);
+        new Uint8Array(buffer, offset, bytes.length).set(bytes);
+        offset += bytes.length;
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+    reset() {
+      this.buffers = [];
+      this.length = 0;
+    }
+  }
+
+  // ============================================================
+  // Microfones
+  // ============================================================
+  async function refreshMics(requestPermission = true) {
+    const sel = $('micSelect');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+      sel.innerHTML = '<option value="">API não suportada</option>';
+      return;
+    }
+    try {
+      if (requestPermission) {
+        try {
+          const tmp = await navigator.mediaDevices.getUserMedia({ audio: true });
+          tmp.getTracks().forEach(t => t.stop());
+        } catch (e) {}
+      }
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const mics = devices.filter(d => d.kind === 'audioinput');
+      if (!mics.length) {
+        sel.innerHTML = '<option value="">Nenhum microfone encontrado</option>';
+        return;
+      }
+      const current = sel.value;
+      sel.innerHTML = '';
+      mics.forEach((d, i) => {
+        const o = document.createElement('option');
+        o.value = d.deviceId;
+        o.textContent = d.label || `Microfone ${i+1}`;
+        sel.appendChild(o);
+      });
+      if (current && mics.some(m => m.deviceId === current)) sel.value = current;
+      else {
+        const def = mics.find(m => m.deviceId === 'default');
+        if (def) sel.value = def.deviceId;
+      }
+      if (requestPermission) setStatus('Microfones atualizados.', '');
+    } catch (err) {
+      sel.innerHTML = '<option value="">Erro ao listar microfones</option>';
+    }
+  }
+
+  // ============================================================
+  // Obter stream — configuração chave para evitar ruído
+  // ============================================================
+  async function getStream() {
+    const deviceId = $('micSelect').value;
+    const highQ = $('chkHighQuality').checked;
+
+    const audioConstraints = {
+      channelCount: 1,
+      sampleRate: 48000,
+      // === CRÍTICO: desligar filtros agressivos em mobile ===
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false
+    };
+    if (!highQ) {
+      // Modo "voz" — ativa filtros leves (pode ajudar em ambiente ruidoso)
+      audioConstraints.echoCancellation = true;
+      audioConstraints.noiseSuppression = true;
+      audioConstraints.autoGainControl = true;
+    }
+    if (deviceId) audioConstraints.deviceId = { exact: deviceId };
+
+    return await navigator.mediaDevices.getUserMedia({ audio: audioConstraints, video: false });
+  }
+
+  // ============================================================
+  // Análise de áudio (VU + waveform)
+  // ============================================================
+  function setupAudioAnalysis(stream) {
+    try {
+      if (state.audioCtx) { try { state.audioCtx.close(); } catch(e){} }
+      state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      state.sourceNode = state.audioCtx.createMediaStreamSource(stream);
+      state.analyser = state.audioCtx.createAnalyser();
+      state.analyser.fftSize = 1024;
+      state.analyser.smoothingTimeConstant = 0.75;
+      state.sourceNode.connect(state.analyser);
+      startMeterLoop();
+      startWaveLoop();
+    } catch (e) { console.warn('Análise indisponível:', e); }
+  }
+
+  function startMeterLoop() {
+    if (!state.analyser) return;
+    const data = new Uint8Array(state.analyser.fftSize);
+    const meter = $('meter');
+    const dbRead = $('dbRead');
+    let smooth = 0;
+    const loop = () => {
+      if (!state.analyser) return;
+      state.analyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) {
+        const v = (data[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / data.length);
+      const db = rms > 0 ? 20 * Math.log10(rms) : -100;
+      const level = Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+      smooth = smooth * 0.6 + level * 0.4;
+      meter.style.width = smooth + '%';
+      dbRead.textContent = `Nível: ${db > -60 ? db.toFixed(1) : '—'} dB`;
+      state.meterRAF = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  function startWaveLoop() {
+    if (!state.analyser) return;
+    const canvas = $('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    const data = new Uint8Array(state.analyser.fftSize);
+    const resize = () => {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    const draw = () => {
+      if (!state.analyser) return;
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+      state.analyser.getByteTimeDomainData(data);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = state.recording ? '#ff6b6b' : '#4f7cff';
+      ctx.beginPath();
+      const slice = w / data.length;
+      for (let i = 0; i < data.length; i++) {
+        const v = (data[i] - 128) / 128;
+        const y = h/2 + v * (h/2 - 4);
+        const x = i * slice;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      state.waveRAF = requestAnimationFrame(draw);
+    };
+    draw();
+  }
+
+  function stopAudioAnalysis() {
+    if (state.meterRAF) cancelAnimationFrame(state.meterRAF);
+    if (state.waveRAF) cancelAnimationFrame(state.waveRAF);
+    state.meterRAF = state.waveRAF = null;
+    if (state.audioCtx) { try { state.audioCtx.close(); } catch(e){} state.audioCtx = null; }
+    state.analyser = state.sourceNode = null;
+    $('meter').style.width = '0%';
+    $('dbRead').textContent = 'Nível: — dB';
+    const canvas = $('waveCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // ============================================================
+  // Timer
+  // ============================================================
+  function startTimer() {
+    state.startTime = Date.now() - state.elapsed;
+    state.timerId = setInterval(() => {
+      state.elapsed = Date.now() - state.startTime;
+      $('timer').textContent = fmtTime(state.elapsed);
+    }, 100);
+  }
+  function pauseTimer() {
+    if (state.timerId) clearInterval(state.timerId);
+    state.timerId = null;
+  }
+  function resetTimer() {
+    pauseTimer();
+    state.elapsed = 0;
+    state.startTime = 0;
+    $('timer').textContent = '00:00:00';
+    $('timer').classList.remove('rec');
+  }
+
+  // ============================================================
+  // GRAVAÇÃO — usa WAV encoder quando formato = WAV
+  // ============================================================
+  async function startRecording(autoStopSeconds = null) {
+    if (state.recording) return;
+
+    const fmt = $('formatSelect').value;
+    const isWav = fmt === 'audio/wav';
+
+    try {
+      const stream = await getStream();
+      state.stream = stream;
+      setupAudioAnalysis(stream);
+      state.elapsed = 0;
+      state.paused = false;
+      state.wavChunks = [];
+
+      if (isWav) {
+        // === WAV via WebAudio (PCM 16-bit, sem compressão) ===
+        if (!window.AudioWorkletNode) {
+          // Fallback: ScriptProcessorNode (deprecated mas universal)
+          const ctx = state.audioCtx;
+          const source = ctx.createMediaStreamSource(stream);
+          const sp = ctx.createScriptProcessor(4096, 1, 1);
+          const encoder = new WavEncoder(ctx.sampleRate, 1);
+          state.wavEncoder = encoder;
+          state.wavCtx = ctx;
+          state.wavSource = source;
+          state.wavProc = sp;
+
+          sp.onaudioprocess = e => {
+            if (!state.recording || state.paused) return;
+            const input = e.inputBuffer.getChannelData(0);
+            encoder.encode(input);
+          };
+
+          source.connect(sp);
+          sp.connect(ctx.destination);
+          state.recording = true;
+        } else {
+          // WAV com AudioWorklet (moderno, mais eficiente)
+          // Como ScriptProcessor já funciona em todos os browsers, mantemos simples.
+          const ctx = state.audioCtx;
+          const source = ctx.createMediaStreamSource(stream);
+          const sp = ctx.createScriptProcessor(4096, 1, 1);
+          const encoder = new WavEncoder(ctx.sampleRate, 1);
+          state.wavEncoder = encoder;
+          state.wavProc = sp;
+          state.wavSource = source;
+          sp.onaudioprocess = e => {
+            if (!state.recording || state.paused) return;
+            const input = e.inputBuffer.getChannelData(0);
+            encoder.encode(input);
+          };
+          source.connect(sp);
+          sp.connect(ctx.destination);
+          state.recording = true;
+        }
+        state.useWavEncoder = true;
+      } else {
+        // === Formatos comprimidos via MediaRecorder ===
+        const preferred = fmt || 'audio/webm;codecs=opus';
+        let mime = MediaRecorder.isTypeSupported(preferred) ? preferred : '';
+        if (!mime) {
+          const list = ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4','audio/mpeg'];
+          for (const f of list) if (MediaRecorder.isTypeSupported(f)) { mime = f; break; }
+        }
+        const opts = { audioBitsPerSecond: 192000 };
+        if (mime) opts.mimeType = mime;
+
+        const mr = new MediaRecorder(stream, opts);
+        state.mediaRecorder = mr;
+        state.chunks = [];
+        mr.ondataavailable = e => { if (e.data && e.data.size > 0) state.chunks.push(e.data); };
+        mr.onstop = () => finalizeRecording('mr');
+        mr.onerror = e => {
+          console.error('MediaRecorder erro:', e);
+          setStatus('Erro na gravação: ' + (e.error?.message || '?'), '');
+        };
+        mr.start(100);
+        state.recording = true;
+        state.useWavEncoder = false;
+      }
+
+      startTimer();
+      $('btnRecord').classList.add('recording');
+      $('btnRecord').disabled = true;
+      $('btnPause').disabled = false;
+      $('btnStop').disabled = false;
+      $('timer').classList.add('rec');
+      $('btnPause').textContent = '⏸ Pausar';
+      setStatus(isWav ? 'Gravando em WAV (PCM puro)…' : 'Gravando…', 'rec');
+      setBadge('● Gravando');
+
+      if (autoStopSeconds && autoStopSeconds > 0) {
+        state.autoStopId = setTimeout(() => {
+          if (state.recording) stopRecording();
+        }, autoStopSeconds * 1000);
+      }
+    } catch (err) {
+      console.error('Erro ao iniciar:', err);
+      let msg = 'Não foi possível acessar o microfone.';
+      if (err.name === 'NotAllowedError') msg = 'Permissão negada. Autorize o microfone nas configurações do navegador.';
+      else if (err.name === 'NotFoundError') msg = 'Nenhum microfone encontrado.';
+      else if (err.name === 'NotReadableError') msg = 'Microfone em uso por outro aplicativo.';
+      setStatus(msg, '');
+      setBadge('Erro');
+      showAlert('Erro no microfone', msg);
+    }
+  }
+
+  function pauseRecording() {
+    if (!state.recording) return;
+    if (state.paused) {
+      // Retomar
+      if (state.useWavEncoder) {
+        // WAV: só volta a gravar
+      } else if (state.mediaRecorder) {
+        state.mediaRecorder.resume();
+      }
+      state.paused = false;
+      state.startTime = Date.now() - state.elapsed;
+      state.timerId = setInterval(() => {
+        state.elapsed = Date.now() - state.startTime;
+        $('timer').textContent = fmtTime(state.elapsed);
+      }, 100);
+      $('btnPause').textContent = '⏸ Pausar';
+      setStatus(state.useWavEncoder ? 'Gravando em WAV…' : 'Gravando…', 'rec');
+      setBadge('● Gravando');
+    } else {
+      if (state.useWavEncoder) {
+        // WAV: pausa = ignora samples
+      } else if (state.mediaRecorder) {
+        state.mediaRecorder.pause();
+      }
+      state.paused = true;
+      pauseTimer();
+      $('btnPause').textContent = '▶ Retomar';
+      setStatus('Pausado.', '');
+      setBadge('⏸ Pausado');
+    }
+  }
+
+  function stopRecording() {
+    if (!state.recording) return;
+    if (state.autoStopId) { clearTimeout(state.autoStopId); state.autoStopId = null; }
+
+    state.recording = false;
+    state.paused = false;
+    pauseTimer();
+
+    if (state.useWavEncoder) {
+      // Desconecta nós do WAV
+      try {
+        if (state.wavProc) { state.wavProc.disconnect(); state.wavProc = null; }
+        if (state.wavSource) { state.wavSource.disconnect(); state.wavSource = null; }
+      } catch(e){}
+      finalizeRecording('wav');
+    } else {
+      try {
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
+      } catch(e){}
+      // finalizeRecording será chamado pelo onstop
+    }
+
+    $('btnRecord').classList.remove('recording');
+    $('btnRecord').disabled = false;
+    $('btnPause').disabled = true;
+    $('btnStop').disabled = true;
+    $('timer').classList.remove('rec');
+    setStatus('Processando áudio…', '');
+    setBadge('Processando');
+  }
+
+  async function finalizeRecording(source) {
+    let blob, mime, duration = state.elapsed;
+
+    if (source === 'wav') {
+      if (!state.wavEncoder || state.wavEncoder.length === 0) {
+        setStatus('Nenhum dado capturado.', '');
+        setBadge('Pronto');
+        resetTimer();
+        stopAudioAnalysis();
+        if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
+        return;
+      }
+      blob = state.wavEncoder.finish();
+      mime = 'audio/wav';
+      state.wavEncoder.reset();
+      state.wavEncoder = null;
+    } else {
+      const chunks = state.chunks.slice();
+      state.chunks = [];
+      const mr = state.mediaRecorder;
+      state.mediaRecorder = null;
+      if (!chunks.length) {
+        setStatus('Nenhum dado capturado.', '');
+        setBadge('Pronto');
+        resetTimer();
+        stopAudioAnalysis();
+        if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
+        return;
+      }
+      mime = (mr && mr.mimeType) || chunks[0].type || 'audio/webm';
+      blob = new Blob(chunks, { type: mime });
+    }
+
+    // Encerra stream
+    if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
+    stopAudioAnalysis();
+
+    const id = 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+    const url = URL.createObjectURL(blob);
+    const now = new Date();
+    const ext = extFromMime(mime);
+    const name = `gravacao_${now.toISOString().replace(/[:.]/g,'-')}.${ext}`;
+
+    // Duração real
+    let realDuration = duration;
+    try { realDuration = await getAudioDuration(url) || duration; } catch(e){}
+
+    // Duração em segundos (Audio.duration vem em s)
+    const rec = {
+      id, name, url, blob, mime, size: blob.size,
+      duration: realDuration, date: now, format: ext
+    };
+    state.recordings.unshift(rec);
+    renderRecordings();
+
+    setStatus('Gravação concluída e pronta para ouvir/baixar.', 'on');
+    setBadge('Pronto');
+    resetTimer();
+
+    openPreview(rec.id);
+  }
+
+  function getAudioDuration(url) {
+    return new Promise((resolve, reject) => {
+      const a = new Audio();
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => {
+        const d = a.duration;
+        if (isFinite(d) && d > 0) resolve(d);
+        else reject(new Error('duration-invalid'));
+      };
+      a.onerror = () => reject(new Error('duration-error'));
+      a.src = url;
+      // Timeout para não travar
+      setTimeout(() => reject(new Error('timeout')), 3000);
+    });
+  }
+
+  // ============================================================
+  // PRÉ-ESCUTA — corrigida para mobile
+  // ============================================================
+  function openPreview(id) {
+    const rec = state.recordings.find(r => r.id === id);
+    if (!rec) return;
+    state.previewId = id;
+    $('previewTitle').textContent = 'Pré-escuta — ' + rec.name;
+    $('previewDesc').textContent =
+      `Duração: ${fmtTime(rec.duration*1000)} • Tamanho: ${fmtBytes(rec.size)} • Formato: ${rec.format.toUpperCase()}`;
+
+    const audio = $('previewAudio');
+    // Limpa antes
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+
+    // Define src e tipo
+    audio.src = rec.url;
+    audio.type = rec.mime;
+    audio.load();
+
+    $('previewModal').classList.remove('hidden');
+
+    // Tenta autoplay; se falhar, o usuário clica no player (controles nativos)
+    const tryPlay = () => {
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => { /* autoplay bloqueado — OK, player visível */ });
+    };
+    setTimeout(tryPlay, 150);
+  }
+
+  function closePreview() {
+    const audio = $('previewAudio');
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    $('previewModal').classList.add('hidden');
+    state.previewId = null;
+  }
+
+  // ============================================================
+  // DOWNLOAD — com fallback para mobile / WebView
+  // ============================================================
+  function downloadRecording(id) {
+    const rec = state.recordings.find(r => r.id === id);
+    if (!rec) return;
+
+    const filename = rec.name;
+
+    // Estratégia 1: try File + navigator.share (mobile nativo — melhor UX)
+    // Estratégia 2: <a download> (desktop + Chrome mobile)
+    // Estratégia 3: window.open para blob (fallback)
+
+    // Tenta o método clássico <a download>
+    try {
+      const a = document.createElement('a');
+      a.href = rec.url;
+      a.download = filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      // Clique programático
+      a.click();
+      document.body.removeChild(a);
+
+      // Verifica se funcionou: alguns WebViews ignoram silenciosamente.
+      // Se após 800ms ninguém "baixou", oferece fallback.
+      setTimeout(() => {
+        // Detecta WebView / iOS standalone onde download é problemático
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        const isStandalone = window.navigator.standalone === true;
+        const isWebView = /wv|WebView/.test(navigator.userAgent);
+        if (isIOS || isStandalone || isWebView) {
+          // Oferece fallback
+          offerFallbackDownload(rec);
+        }
+      }, 800);
+    } catch (e) {
+      offerFallbackDownload(rec);
+    }
+  }
+
+  function offerFallbackDownload(rec) {
+    // Oferece abrir o blob em nova aba (que em mobile permite salvar)
+    const back = document.createElement('div');
+    back.className = 'modal-back';
+    back.innerHTML = `<div class="modal">
+      <h3>Como baixar no seu dispositivo</h3>
+      <p>O download direto pode ser bloqueado neste navegador. Escolha uma opção:</p>
+      <div class="row" style="flex-direction:column;align-items:stretch">
+        <button class="btn primary" id="fbOpen">🔗 Abrir áudio em nova aba</button>
+        <button class="btn green" id="fbShare">📤 Compartilhar / Salvar</button>
+        <button class="btn ghost" id="fbCancel">Cancelar</button>
+      </div>
+    </div>`;
+    document.body.appendChild(back);
+
+    back.querySelector('#fbOpen').onclick = () => {
+      window.open(rec.url, '_blank');
+      back.remove();
+    };
+    back.querySelector('#fbShare').onclick = async () => {
+      back.remove();
+      await shareRecording(rec);
+    };
+    back.querySelector('#fbCancel').onclick = () => back.remove();
+    back.addEventListener('click', e => { if (e.target === back) back.remove(); });
+  }
+
+  async function shareRecording(rec) {
+    try {
+      const file = new File([rec.blob], rec.name, { type: rec.mime });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: rec.name });
+        return;
+      }
+      if (navigator.share) {
+        await navigator.share({ title: rec.name, text: 'Gravação de voz' });
+        return;
+      }
+      showAlert('Compartilhar', 'Compartilhamento não suportado neste dispositivo.');
+    } catch (e) {
+      if (e.name !== 'AbortError') showAlert('Compartilhar', 'Não foi possível compartilhar.');
+    }
+  }
+
+  // ============================================================
+  // Lista de gravações
+  // ============================================================
+  function renderRecordings() {
+    const list = $('recList');
+    $('recCount').textContent = state.recordings.length;
+    if (!state.recordings.length) {
+      list.innerHTML = '<div class="empty">Nenhuma gravação ainda. Pressione o botão vermelho para começar.</div>';
+      return;
+    }
+    list.innerHTML = '';
+    state.recordings.forEach(rec => {
+      const div = document.createElement('div');
+      div.className = 'rec-item';
+      div.innerHTML = `
+        <div class="top">
+          <div>
+            <div class="rec-name">${escapeHtml(rec.name)}</div>
+            <div class="rec-meta">${fmtDate(rec.date)} • ${fmtTime(rec.duration*1000)} • ${fmtBytes(rec.size)}</div>
+          </div>
+          <span class="tag ok">${rec.format.toUpperCase()}</span>
+        </div>
+        <audio controls preload="metadata" src="${rec.url}"></audio>
+        <div class="rec-actions">
+          <button class="btn primary small" data-act="preview" data-id="${rec.id}">👁 Pré-escutar</button>
+          <button class="btn green small" data-act="download" data-id="${rec.id}">⬇ Baixar</button>
+          <button class="btn red small" data-act="delete" data-id="${rec.id}">🗑 Excluir</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function deleteRecording(id) {
+    const idx = state.recordings.findIndex(r => r.id === id);
+    if (idx === -1) return;
+    const rec = state.recordings[idx];
+    try { URL.revokeObjectURL(rec.url); } catch(e){}
+    state.recordings.splice(idx, 1);
+    renderRecordings();
+    if (state.previewId === id) closePreview();
+  }
+
+  // ============================================================
+  // Agendamento
+  // ============================================================
+  function scheduleRecording() {
+    const date = $('schedDate').value;
+    const time = $('schedTime').value;
+    const dur = parseInt($('schedDuration').value, 10);
+    if (!date || !time) return showAlert('Agendamento', 'Informe data e horário.');
+    if (!dur || dur < 1 || dur > 3600) return showAlert('Agendamento', 'Duração entre 1 e 3600 s.');
+    const target = new Date(`${date}T${time}:00`);
+    if (isNaN(target.getTime())) return showAlert('Agendamento', 'Data/horário inválidos.');
+    if (target.getTime() <= Date.now()) return showAlert('Agendamento', 'O horário deve ser no futuro.');
+
+    if (state.scheduleTimer) clearTimeout(state.scheduleTimer);
+    if (state.countdownInterval) clearInterval(state.countdownInterval);
+
+    const delay = target.getTime() - Date.now();
+    state.scheduledAt = target;
+    state.scheduledDuration = dur;
+
+    const updateCountdown = () => {
+      const remaining = target.getTime() - Date.now();
+      if (remaining <= 0) return;
+      $('schedStatus').textContent = `Agendado para ${fmtDate(target)} (${fmtTime(remaining)} restantes) — duração ${dur}s`;
+    };
+    updateCountdown();
+    state.countdownInterval = setInterval(updateCountdown, 1000);
+    $('schedLed').className = 'led sched';
+    $('btnCancelSchedule').disabled = false;
+
+    state.scheduleTimer = setTimeout(async () => {
+      clearInterval(state.countdownInterval);
+      $('schedStatus').textContent = 'Iniciando gravação agendada…';
+      $('schedLed').className = 'led rec';
+      try { await startRecording(dur); } catch(e){ console.error(e); }
+      setTimeout(() => {
+        $('schedLed').className = 'led';
+        $('schedStatus').textContent = 'Nenhuma gravação agendada.';
+        $('btnCancelSchedule').disabled = true;
+      }, 500);
+    }, delay);
+
+    setStatus('Gravação agendada.', '');
+    setBadge('Agendado');
+  }
+
+  function cancelSchedule() {
+    if (state.scheduleTimer) { clearTimeout(state.scheduleTimer); state.scheduleTimer = null; }
+    if (state.countdownInterval) { clearInterval(state.countdownInterval); state.countdownInterval = null; }
+    state.scheduledAt = null;
+    $('schedLed').className = 'led';
+    $('schedStatus').textContent = 'Nenhuma gravação agendada.';
+    $('btnCancelSchedule').disabled = true;
+    setStatus('Agendamento cancelado.', '');
+    setBadge('Pronto');
+  }
+
+  // ============================================================
+  // Testar microfone
+  // ============================================================
+  async function testMic() {
+    if (state.recording) return showAlert('Teste', 'Pare a gravação atual antes de testar.');
+    try {
+      const stream = await getStream();
+      setupAudioAnalysis(stream);
+      setStatus('Testando microfone… fale algo.', 'on');
+      setBadge('Teste');
+      setTimeout(() => {
+        stream.getTracks().forEach(t => t.stop());
+        stopAudioAnalysis();
+        setStatus('Teste concluído.', '');
+        setBadge('Pronto');
+      }, 6000);
+    } catch (e) {
+      showAlert('Teste', 'Não foi possível acessar o microfone.');
+    }
+  }
+
+  // ============================================================
+  // Eventos
+  // ============================================================
+  function bindEvents() {
+    $('btnRecord').addEventListener('click', () => startRecording());
+    $('btnStop').addEventListener('click', stopRecording);
+    $('btnPause').addEventListener('click', pauseRecording);
+    $('btnRefreshMics').addEventListener('click', () => refreshMics(true));
+    $('btnTestMic').addEventListener('click', testMic);
+
+    $('formatSelect').addEventListener('change', () => {
+      const v = $('formatSelect').value;
+      const tag = $('formatTag');
+      if (!v) { tag.textContent = '—'; return; }
+      tag.textContent = extFromMime(v).toUpperCase();
+      tag.className = 'tag ok';
+      $('formatNote').textContent = v === 'audio/wav'
+        ? 'WAV grava PCM puro, sem ruído de compressão. Arquivos maiores.'
+        : 'Formato comprimido — arquivos menores, mas pode ter artefatos.';
+    });
+
+    $('chkHighQuality').addEventListener('change', () => {
+      setStatus($('chkHighQuality').checked ? 'Modo alta qualidade ativado (filtros desligados).' : 'Modo voz ativado (filtros leves).', '');
+    });
+
+    $('btnSchedule').addEventListener('click', scheduleRecording);
+    $('btnCancelSchedule').addEventListener('click', cancelSchedule);
+
+    $('recList').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const { act, id } = btn.dataset;
+      if (act === 'preview') openPreview(id);
+      else if (act === 'download') downloadRecording(id);
+      else if (act === 'delete') {
+        if (confirm('Excluir esta gravação?')) deleteRecording(id);
+      }
+    });
+
+    $('btnClearAll').addEventListener('click', () => {
+      if (!state.recordings.length) return;
+      if (!confirm('Excluir TODAS as gravações?')) return;
+      state.recordings.forEach(r => { try { URL.revokeObjectURL(r.url); } catch(e){} });
+      state.recordings = [];
+      renderRecordings();
+    });
+
+    $('btnDownloadAll').addEventListener('click', () => {
+      if (!state.recordings.length) return showAlert('Download', 'Nenhuma gravação para baixar.');
+      state.recordings.forEach((r, i) => setTimeout(() => downloadRecording(r.id), i * 300));
+    });
+
+    $('previewClose').addEventListener('click', closePreview);
+    $('previewDownload').addEventListener('click', () => {
+      const rec = state.recordings.find(r => r.id === state.previewId);
+      if (rec) downloadRecording(rec.id);
+    });
+    $('previewShare').addEventListener('click', async () => {
+      const rec = state.recordings.find(r => r.id === state.previewId);
+      if (rec) await shareRecording(rec);
+    });
+    $('previewModal').addEventListener('click', e => {
+      if (e.target === $('previewModal')) closePreview();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' && !e.target.matches('input,select,textarea,button')) {
+        e.preventDefault();
+        if (state.recording) stopRecording();
+        else startRecording();
+      }
+      if (e.code === 'Escape') closePreview();
+    });
+
+    window.addEventListener('beforeunload', e => {
+      if (state.recording) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
+  // ============================================================
+  // Boot
+  // ============================================================
+  async function init() {
+    const sel = $('formatSelect');
+    for (const opt of sel.options) {
+      if (opt.value && opt.value !== 'audio/wav' && MediaRecorder.isTypeSupported && !MediaRecorder.isTypeSupported(opt.value)) {
+        opt.disabled = true;
+        opt.textContent = opt.textContent + ' (indisponível)';
+      }
+    }
+    // WAV sempre disponível (via encoder próprio)
+    sel.value = 'audio/wav';
+
+    const now = new Date();
+    $('schedDate').value = now.toISOString().slice(0,10);
+    $('schedTime').value = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+
+    bindEvents();
+    await refreshMics(false);
+
+    // Atualiza tag do formato inicial
+    const v = $('formatSelect').value;
+    $('formatTag').textContent = extFromMime(v).toUpperCase();
+    $('formatTag').className = 'tag ok';
+
+    setStatus('Aguardando permissão do microfone…', '');
+    setBadge('Pronto');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
